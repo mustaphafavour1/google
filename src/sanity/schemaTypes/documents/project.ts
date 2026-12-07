@@ -35,6 +35,15 @@ export const project = defineType({
       description: "Optional animated cover — shown instead of the static cover image when set.",
     }),
     defineField({
+      name: "showCoverOnCaseStudy",
+      title: "Show cover image at top of case study",
+      type: "boolean",
+      group: "content",
+      initialValue: true,
+      description:
+        "On: the cover image (or GIF) shows under the title on the full case study page, before the page blocks. Off: the case study goes straight from the header into the page blocks. The cover still shows on project cards either way.",
+    }),
+    defineField({
       name: "showOnPortfolio",
       title: "Show on portfolio",
       type: "boolean",

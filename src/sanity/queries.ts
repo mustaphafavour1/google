@@ -20,6 +20,7 @@ export const projectFields = /* groq */ `
   recency,
   cardSize,
   showOnPortfolio,
+  showCoverOnCaseStudy,
   blocks[]{
     ...,
     _type == "imageGallery" => {

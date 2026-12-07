@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Captions, Play } from "lucide-react";
 import { captionsPreference } from "@/lib/persistent-toggle";
 import type { VideoBlock as VideoBlockT, Project } from "@/lib/types";
@@ -11,15 +12,8 @@ export function VideoBlock({ block, project }: { block: VideoBlockT; project: Pr
     <div>
       {block.heading && <h3 className="type-subheading mb-3">{block.heading}</h3>}
       {block.fileUrl ? (
-        <div className="overflow-hidden rounded-xl border border-hairline">
-          <video
-            controls
-            preload="metadata"
-            className="aspect-video w-full bg-black"
-            {...(block.autoplay ? { autoPlay: true, muted: true, playsInline: true } : {})}
-          >
-            <source src={block.fileUrl} type={block.fileMimeType} />
-          </video>
+        <div className="overflow-hidden rounded-xl border border-hairline bg-black">
+          <UploadedVideo src={block.fileUrl} autoplay={Boolean(block.autoplay)} />
         </div>
       ) : block.embedUrl ? (
         <div className="overflow-hidden rounded-xl border border-hairline">
@@ -56,5 +50,71 @@ export function VideoBlock({ block, project }: { block: VideoBlockT; project: Pr
       )}
       {block.caption && <p className="type-meta mt-2">{block.caption}</p>}
     </div>
+  );
+}
+
+/**
+ * A self-hosted video file.
+ *
+ * - No `<source type>`: Sanity labels .mov uploads `video/quicktime`, which
+ *   Chrome/Firefox reject outright even though the H.264 inside plays fine.
+ *   Letting the browser sniff the file itself plays .mov and .mp4 alike.
+ * - Natural aspect ratio (no forced 16:9), so 16:10 screen recordings aren't
+ *   letterboxed.
+ * - Autoplay (always muted) starts when the video scrolls into view and pauses
+ *   when it leaves, rather than via the `autoplay` attribute: React doesn't
+ *   server-render `muted`, so attribute autoplay is unreliable, and it would
+ *   also start downloading every large video on the page at once. A video the
+ *   visitor paused themselves stays paused.
+ */
+function UploadedVideo({ src, autoplay }: { src: string; autoplay: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!autoplay || !video) return;
+    video.muted = true;
+    let userPaused = false;
+    let pausingForScroll = false;
+    const onPause = () => {
+      if (!pausingForScroll) userPaused = true;
+      pausingForScroll = false;
+    };
+    const onPlay = () => {
+      userPaused = false;
+    };
+    video.addEventListener("pause", onPause);
+    video.addEventListener("play", onPlay);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!userPaused && video.paused) video.play().catch(() => {});
+        } else if (!video.paused) {
+          pausingForScroll = true;
+          video.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.removeEventListener("pause", onPause);
+      video.removeEventListener("play", onPlay);
+    };
+  }, [autoplay]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      controls
+      playsInline
+      muted={autoplay}
+      loop={autoplay}
+      preload="metadata"
+      className="block h-auto max-h-[80vh] w-full"
+    />
   );
 }

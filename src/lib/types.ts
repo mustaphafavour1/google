@@ -197,6 +197,8 @@ export type Project = {
   processDisciplines?: ProcessDiscipline[];
   aiContext?: string;
   showOnPortfolio: boolean;
+  /** Whether the cover shows at the top of the full case-study page (default true). */
+  showCoverOnCaseStudy?: boolean;
   blocks: ProjectBlock[];
 };
 

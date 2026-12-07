@@ -55,7 +55,7 @@ export function ProjectHeader({ project, contactEmail }: { project: Project; con
         </div>
       )}
 
-      {coverSrc ? (
+      {project.showCoverOnCaseStudy === false ? null : coverSrc ? (
         <ProjectCoverImage src={coverSrc} alt={project.name} accent={project.accent} />
       ) : (
         <div

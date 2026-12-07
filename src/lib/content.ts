@@ -113,6 +113,7 @@ function withProjectDefaults(project: Project): Project {
     links: project.links ?? [],
     scale: project.scale ?? [],
     showOnPortfolio: project.showOnPortfolio ?? true,
+    showCoverOnCaseStudy: project.showCoverOnCaseStudy ?? true,
     industry: project.industry ?? "General",
     projectType: normalizeProjectType(project.projectType),
     blocks: normalizeBlocks(project.blocks),
