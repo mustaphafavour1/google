@@ -7,6 +7,15 @@ export const imageGridBlock = defineType({
   fields: [
     defineField({ name: "heading", type: "string" }),
     defineField({
+      name: "columns",
+      title: "Columns",
+      type: "number",
+      options: { list: [1, 2, 3], layout: "radio", direction: "horizontal" },
+      initialValue: 2,
+      description:
+        "How many columns on desktop (e.g. 2 = a 2-wide grid, so 2 items make a 1x2 row, 4 make 2x2). Collapses to fewer columns automatically on narrow screens.",
+    }),
+    defineField({
       name: "items",
       title: "Grid items",
       type: "array",

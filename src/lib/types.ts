@@ -113,6 +113,7 @@ export type ImageGridBlock = {
   _type: "imageGrid";
   _key: string;
   heading?: string;
+  columns?: 1 | 2 | 3;
   items: { image?: string; caption?: string; span?: 1 | 2 }[];
 };
 
