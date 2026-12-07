@@ -3,17 +3,30 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ProjectCoverImage } from "@/components/blocks/project-cover-image";
 import { ProjectSummaryPanel } from "./project-summary-panel";
-import type { Project } from "@/lib/types";
+import type { Project, ProjectLink } from "@/lib/types";
 
 export function ProjectHeader({ project, contactEmail }: { project: Project; contactEmail: string }) {
   const coverSrc = project.coverImage;
+  // The first link sits beside the title as the primary call to action; any
+  // others stay in the row below the meta line.
+  const [primaryLink, ...otherLinks] = project.links;
 
   return (
     <div className="mb-10">
       <span className="type-eyebrow text-ink-muted">{project.industry}</span>
-      <div className="mt-1 flex flex-wrap items-center gap-3">
-        <h1 className="type-display text-ink-em">{project.name}</h1>
-        <ProjectSummaryPanel project={project} contactEmail={contactEmail} />
+      {/* One line from sm up: a long title wraps within itself so AI-Summary
+          stays at the far end of the title line. On phones the buttons drop
+          to their own row under the title. */}
+      <div className="mt-1 flex flex-wrap items-center gap-3 sm:flex-nowrap">
+        <h1 className="type-display min-w-0 text-ink-em">{project.name}</h1>
+        {primaryLink && (
+          <div className="shrink-0">
+            <ProjectLinkButton link={primaryLink} />
+          </div>
+        )}
+        <div className="ml-auto shrink-0">
+          <ProjectSummaryPanel project={project} contactEmail={contactEmail} />
+        </div>
       </div>
       <p className="mt-2 max-w-2xl text-[14px] text-ink-soft sm:text-[15px]">{project.oneLiner}</p>
 
@@ -21,36 +34,13 @@ export function ProjectHeader({ project, contactEmail }: { project: Project; con
         <MetaItem label="Year" value={String(project.year)} mono />
         <MetaItem label="Industry" value={project.industry} />
         <MetaItem label="Role" value={project.role} />
-        {project.techStack.length > 0 && (
-          <>
-            <div className="hidden h-8 w-px bg-hairline sm:block" />
-            <div className="flex flex-wrap gap-1.5">
-              {project.techStack.map((t) => (
-                <span
-                  key={t}
-                  className="data-mono rounded-full border border-hairline px-2 py-0.5 text-ink-soft"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </>
-        )}
+        {project.techStack.length > 0 && <MetaItem label="Stack" value={project.techStack.join(" | ")} />}
       </div>
 
-      {project.links.length > 0 && (
+      {otherLinks.length > 0 && (
         <div className="mt-6 flex flex-wrap gap-2">
-          {project.links.map((link) => (
-            <a
-              key={link.url}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-            >
-              {link.label}
-              <ArrowUpRight size={13} />
-            </a>
+          {otherLinks.map((link) => (
+            <ProjectLinkButton key={link.url} link={link} />
           ))}
         </div>
       )}
@@ -66,6 +56,20 @@ export function ProjectHeader({ project, contactEmail }: { project: Project; con
         />
       )}
     </div>
+  );
+}
+
+function ProjectLinkButton({ link }: { link: ProjectLink }) {
+  return (
+    <a
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+    >
+      {link.label}
+      <ArrowUpRight size={13} />
+    </a>
   );
 }
 
