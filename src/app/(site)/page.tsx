@@ -3,7 +3,13 @@ import { LandingSection } from "@/components/home/landing-section";
 import { renderSection } from "@/components/home/section-registry";
 import { getProjects, getSiteSettings, getSkillGroups, getJobApplicationVariant } from "@/lib/content";
 import { getClaps } from "@/lib/metrics-store";
-import { DEFAULT_SECTION_ORDER } from "@/lib/types";
+import { DEFAULT_SECTION_ORDER, type SectionType } from "@/lib/types";
+
+// Sections temporarily hidden from the general home page only. Tailored
+// job-application variants can still include them in their own section list.
+// Remove an entry here to bring that section back.
+const HIDDEN_ON_GENERAL_HOME: SectionType[] = ["metrics", "journey"];
+const GENERAL_HOME_SECTIONS = DEFAULT_SECTION_ORDER.filter((type) => !HIDDEN_ON_GENERAL_HOME.includes(type));
 
 export default async function HomePage({
   searchParams,
@@ -19,7 +25,11 @@ export default async function HomePage({
   ]);
   const { profile, landing } = siteSettings;
   const landingClaps = getClaps("landing-page");
-  const sectionOrder = jdVariant?.sections?.length ? jdVariant.sections : DEFAULT_SECTION_ORDER;
+  const sectionOrder = jdVariant
+    ? jdVariant.sections?.length
+      ? jdVariant.sections
+      : DEFAULT_SECTION_ORDER
+    : GENERAL_HOME_SECTIONS;
 
   return (
     <div>
