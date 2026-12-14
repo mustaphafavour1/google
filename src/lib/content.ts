@@ -112,6 +112,12 @@ function withProjectDefaults(project: Project): Project {
     accent: project.accent ?? DEFAULT_PROJECT_ACCENT,
     links: project.links ?? [],
     scale: project.scale ?? [],
+    // Studio lets a project be published with these left empty, which GROQ
+    // returns as null; components call .includes/.map/.join on them.
+    tags: project.tags ?? [],
+    techStack: project.techStack ?? [],
+    oneLiner: project.oneLiner ?? "",
+    role: project.role ?? "",
     showOnPortfolio: project.showOnPortfolio ?? true,
     showCoverOnCaseStudy: project.showCoverOnCaseStudy ?? true,
     industry: project.industry ?? "General",
