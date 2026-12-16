@@ -94,7 +94,7 @@ export function MobileHeader({
                 <Search size={16} />
               </button>
               <AccessibilityMenu />
-              <GlobalAutoScroll />
+              <GlobalAutoScroll placement="mobile" />
               <ThemeToggle />
             </div>
           </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MonitorPlay, Pause, Play } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -32,6 +32,23 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// The desktop floating bar shows from `lg` up, the mobile header below it.
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeDesktop(onChange: () => void) {
+  const mql = window.matchMedia(DESKTOP_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+}
+
 /**
  * A persistent, cross-page "site tour": scrolls the current page top to
  * bottom, then client-navigates to the next page in primaryNav order
@@ -45,9 +62,14 @@ function delay(ms: number): Promise<void> {
  * video is announced as "Showing image/video of <caption>") — before
  * moving to the next, so the visuals and narration play back in sync
  * instead of racing each other.
+ *
+ * Render this engine exactly ONCE (AppShell). The trigger button
+ * (GlobalAutoScroll below) appears in both the desktop bar and the mobile
+ * header; if each copy also ran these effects, every tick would scroll twice
+ * and every page end would navigate twice.
  */
-export function GlobalAutoScroll() {
-  const { active, speed, popoverOpen } = useAutoScrollState();
+export function GlobalAutoScrollEngine() {
+  const { active, speed } = useAutoScrollState();
   const readAloudOn = readAloudPreference.useValue();
   const narrated = active && readAloudOn;
   const pathname = usePathname();
@@ -166,8 +188,28 @@ export function GlobalAutoScroll() {
     return () => window.removeEventListener("touchend", onTouchEnd);
   }, [active]);
 
+  return null;
+}
+
+/**
+ * The site-tour trigger + popover. Mounted in both the desktop floating bar
+ * and the mobile header (only one is visible at a time). They share one
+ * open/closed flag in the store, so only the copy for the current viewport
+ * actually opens. Otherwise the hidden copy's popover opens too, sees focus
+ * move outside it, and immediately closes both, so Start can never be clicked.
+ */
+export function GlobalAutoScroll({ placement }: { placement: "desktop" | "mobile" }) {
+  const { active, speed, popoverOpen } = useAutoScrollState();
+  const isDesktop = useIsDesktop();
+  const isVisibleCopy = (placement === "desktop") === isDesktop;
+
   return (
-    <Popover open={popoverOpen} onOpenChange={setAutoScrollPopoverOpen}>
+    <Popover
+      open={popoverOpen && isVisibleCopy}
+      onOpenChange={(open) => {
+        if (isVisibleCopy) setAutoScrollPopoverOpen(open);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>

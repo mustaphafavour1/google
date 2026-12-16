@@ -95,7 +95,7 @@ export function FloatingUtilityBar({
           <TooltipContent>{searchOpen ? "Close search" : "Search"}</TooltipContent>
         </Tooltip>
         <AccessibilityMenu className="bg-surface/95 shadow-[0_4px_16px_rgb(35_25_15_/_0.08)] backdrop-blur" />
-        <GlobalAutoScroll />
+        <GlobalAutoScroll placement="desktop" />
         <ThemeToggle className="bg-surface/95 shadow-[0_4px_16px_rgb(35_25_15_/_0.08)] backdrop-blur" />
       </div>
 

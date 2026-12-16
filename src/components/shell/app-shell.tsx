@@ -14,6 +14,7 @@ import { BackgroundPattern } from "./background-pattern";
 import { PrivacyBanner } from "./privacy-banner";
 import { RocketTrailCanvas } from "./rocket-trail-canvas";
 import { GlobalReadAloud } from "./global-read-aloud";
+import { GlobalAutoScrollEngine } from "./global-auto-scroll";
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { ContactFormProvider } from "@/components/contact/contact-form-context";
 import { ContactFormModal } from "@/components/contact/contact-form-modal";
@@ -45,6 +46,7 @@ export function AppShell({
         <BackgroundPattern patterns={backgroundPatterns} />
         <RocketTrailCanvas />
         <GlobalReadAloud />
+        <GlobalAutoScrollEngine />
         <Sidebar profile={siteSettings.profile} profileMedia={siteSettings.profileMedia} />
         <BackButton
           showLabel
